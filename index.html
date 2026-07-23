@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MTX Arcade Hub</title>
+    <link id="dynamicFavicon" rel="shortcut icon" type="image/x-icon" href="">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <div class="logo-zone">
+            <div class="mtx-hub-logo">
+                <div class="mtx-icon"><span>M</span></div>
+            </div>
+            <h1>MTX <span class="highlight">ARCADE HUB</span></h1>
+        </div>
+
+        <nav>
+            <a href="#accueil">Accueil</a>
+            <a href="#recommandes">Recommandés</a>
+            <a href="#nouveaux">Nouveaux (7j)</a>
+            <a href="#jeux" class="active">Catalogue</a>
+            <a href="#forum">Forum & Bugs</a>
+            <a href="#propos">À propos</a>
+        </nav>
+
+        <div class="auth-header-zone">
+            <button id="btnOpenDevPanel" class="btn-dev-panel hidden" onclick="ouvrirPanelDev()">🛠️ PANEL DEV</button>
+            <button id="btnOpenAdmin" class="btn-admin-panel hidden" onclick="ouvrirPanelAdmin()">⚙️ ADMIN</button>
+
+            <div id="userProfile" class="user-profile hidden" onclick="ouvrirModalProfil()" title="Voir mon profil">
+                <span id="userBadgeRole" class="badge-role joueur">JOUEUR</span>
+                <span id="userNameDisplay">Joueur</span>
+            </div>
+
+            <button id="btnLogoutHeader" class="btn-logout-header hidden" onclick="deconnexion()">Déconnexion</button>
+            <button id="btnOpenAuth" class="btn-primary-sm" onclick="ouvrirModalAuth()">CONNEXION</button>
+        </div>
+    </header>
+
+    <main>
+        <section id="accueil" class="hero-section">
+            <div class="hero-badge">PLATEFORME GAMING 2026</div>
+            <h2>DES JEUX ARCADE DYNAMIQUES</h2>
+            <p>Connecte-toi pour débloquer les succès et accéder aux jeux intégrés.</p>
+            <a href="#jeux" class="btn-primary">EXPLORER LE CATALOGUE</a>
+        </section>
+
+        <section id="recommandes" class="featured-section">
+            <h2 class="section-title">🌟 RECOMMANDÉS DU MOMENT</h2>
+            <div class="carousel-container">
+                <button class="carousel-btn-prev" onclick="slideCarousel(-1)">❮</button>
+                <div class="carousel-wrapper" id="carouselWrapper"></div>
+                <button class="carousel-btn-next" onclick="slideCarousel(1)">❯</button>
+            </div>
+        </section>
+
+        <section id="nouveaux" class="new-games-section">
+            <h2 class="section-title">🔥 NOUVEAUX JEUX <span class="sub-badge">Derniers 7 jours</span></h2>
+            <div class="games-grid" id="newGamesContainer"></div>
+        </section>
+
+        <section id="jeux" class="games-section">
+            <div class="games-header">
+                <h2>CATALOGUE DE TOUS LES JEUX (<span id="gamesCount">0</span>)</h2>
+                <div class="search-box">
+                    <input type="text" id="searchGameInput" placeholder="🔍 Rechercher un jeu..." oninput="filtrerJeux()">
+                </div>
+            </div>
+
+            <div id="loggedOutMessage" class="auth-notice">
+                🔒 <strong>Connecte-toi</strong> pour accéder aux jeux et sauvegarder tes succès !
+            </div>
+
+            <div class="games-grid hidden" id="gamesContainer"></div>
+        </section>
+
+        <section id="arenaSection" class="arena-section hidden">
+            <div id="canvasContainer">
+                <div class="arena-header-overlay">
+                    <button class="btn-back" onclick="quitterJeu()">← HUB</button>
+                    <h3 id="currentPlayingTitle" style="color:var(--accent-player); font-family:'Orbitron'; font-size:0.9rem;">JEU</h3>
+                    <button class="btn-fullscreen" onclick="togglePleinEcran()">🗖 PLEIN ÉCRAN</button>
+                </div>
+                <div id="customGameWrapper" class="custom-game-wrapper"></div>
+            </div>
+
+            <div class="game-extra-details">
+                <div class="game-desc-box">
+                    <h4>📝 DESCRIPTION DU JEU</h4>
+                    <p id="currentGameDescription">Description détaillée du jeu actuellement chargé...</p>
+                </div>
+
+                <div class="game-split-row">
+                    <div class="leaderboard-box">
+                        <h4>🏆 MEILLEURS RECORDS</h4>
+                        <ol id="leaderboardList"></ol>
+                    </div>
+
+                    <div class="game-comments-box">
+                        <h4>💬 COMMENTAIRES DE CE JEU</h4>
+                        <div class="add-comment-form">
+                            <input type="text" id="inputGameComment" placeholder="Un avis ou un bug sur ce jeu ?">
+                            <button class="btn-primary-sm" onclick="posterCommentaireJeu()">Envoyer</button>
+                        </div>
+                        <ul id="gameCommentsList" class="comments-list"></ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="forum" class="forum-section">
+            <h2 class="section-title">💬 FORUM & REMARQUES DE LA COMMUNAUTÉ</h2>
+            <div class="forum-controls">
+                <select id="forumCategorySelect">
+                    <option value="BUG">🐛 Bug / Problème</option>
+                    <option value="IDEE">💡 Idée de Jeu</option>
+                    <option value="AVIS">⭐ Avis Général</option>
+                    <option value="ENTRAIDE">❓ Entraide</option>
+                </select>
+                <input type="text" id="forumMessageInput" placeholder="Partage ton idée ou signale un bug ici...">
+                <button class="btn-primary" onclick="publierMessageForum()">PUBLIER</button>
+            </div>
+
+            <div class="forum-posts-list" id="forumPostsContainer"></div>
+        </section>
+
+        <section id="propos" class="about-section">
+            <h2 class="section-title">À PROPOS DE MTX ARCADE HUB</h2>
+            <div class="about-content">
+                <p><strong>MTX Arcade Hub</strong> est un écosystème de jeux rétro et modernes conçu pour offrir une expérience arcade fluide et sans concession.</p>
+                <div class="about-grid">
+                    <div class="about-card">
+                        <h4>🛡️ Sécurité & Rôles</h4>
+                        <p>Architecture multi-niveaux : le premier compte créé devient automatiquement <strong>Fondateur</strong>, avec les rôles Admin et Développeur attribuables ensuite.</p>
+                    </div>
+                    <div class="about-card">
+                        <h4>⚡ Injection Web Directe</h4>
+                        <p>Le Panel Développeur permet d'intégrer un jeu complet en HTML, CSS et JavaScript, directement dans le catalogue.</p>
+                    </div>
+                    <div class="about-card">
+                        <h4>🏆 Statistiques & Succès</h4>
+                        <p>Chaque session de jeu est enregistrée pour calculer le temps de jeu, débloquer des trophées et alimenter le classement local.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL PROFIL & SUCCÈS -->
+    <div id="profileModal" class="modal-overlay hidden">
+        <div class="modal-content profile-modal">
+            <button class="modal-close-btn" onclick="fermerModalProfil()">×</button>
+            <div class="profile-header">
+                <div class="profile-avatar">🎮</div>
+                <div>
+                    <h3 id="profileUsername">Pseudo</h3>
+                    <p id="profileEmail" class="profile-email"></p>
+                    <span id="profileBadgeRole" class="badge-role joueur">JOUEUR</span>
+                </div>
+            </div>
+
+            <div class="profile-stats-grid">
+                <div class="stat-box">
+                    <span class="stat-val" id="statGamesPlayed">0</span>
+                    <span class="stat-lbl">Parties Jouées</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-val" id="statPlayTime">0m</span>
+                    <span class="stat-lbl">Temps de Jeu</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-val" id="statAchCount">0/0</span>
+                    <span class="stat-lbl">Succès</span>
+                </div>
+            </div>
+
+            <h4 class="section-title">🏆 MES SUCCÈS</h4>
+            <div id="achievementsContainer" class="achievements-list"></div>
+
+            <button class="btn-close-modal" onclick="fermerModalProfil()">FERMER LE PROFIL</button>
+        </div>
+    </div>
+
+    <!-- MODAL AUTHENTIFICATION -->
+    <div id="authModal" class="modal-overlay hidden">
+        <div class="modal-content auth-modal">
+            <button class="modal-close-btn" onclick="fermerModalAuth()">×</button>
+            <h3 id="authTitle">CONNEXION JOUEUR</h3>
+            <p id="authSubtitle">Accède au catalogue et à tes succès.</p>
+
+            <form id="authForm" onsubmit="gererSoumissionAuth(event)">
+                <div class="form-group">
+                    <label for="authUsername">Nom d'utilisateur :</label>
+                    <input type="text" id="authUsername" placeholder="Choisis un pseudo" required>
+                </div>
+
+                <div id="emailFormGroup" class="form-group hidden">
+                    <label for="authEmail">Adresse Email (optionnel) :</label>
+                    <input type="email" id="authEmail" placeholder="joueur@exemple.com">
+                </div>
+
+                <div class="form-group">
+                    <label for="authPassword">Mot de passe :</label>
+                    <input type="password" id="authPassword" placeholder="••••••••" required>
+                </div>
+
+                <div id="authError" class="auth-error hidden"></div>
+
+                <button type="submit" id="btnAuthSubmit" class="btn-primary block">SE CONNECTER</button>
+            </form>
+
+            <div class="auth-switch">
+                <span id="authSwitchText">Pas encore de compte ?</span>
+                <button type="button" onclick="basculerModeAuth()" id="btnSwitchAuth">S'inscrire</button>
+            </div>
+
+            <button class="btn-close-modal" onclick="fermerModalAuth()">ANNULER</button>
+        </div>
+    </div>
+
+    <!-- PANEL ADMIN -->
+    <div id="adminModal" class="modal-overlay hidden">
+        <div class="modal-content admin-modal scrollable-modal">
+            <button class="modal-close-btn" onclick="fermerPanelAdmin()">×</button>
+            <h3>⚙️ PANEL DE COMMANDEMENT</h3>
+            <p>Recherche des membres et gestion des rôles.</p>
+
+            <div class="admin-grid">
+                <div class="admin-box">
+                    <h4>👥 Membres du Hub</h4>
+                    <div class="inline-form">
+                        <input type="text" id="adminSearchInput" placeholder="🔍 Rechercher un joueur..." oninput="rafraichirListesAdmin()">
+                    </div>
+                    <ul id="usersAdminUl" class="admin-list"></ul>
+                </div>
+
+                <div class="admin-box">
+                    <h4>📊 Statistiques du Hub</h4>
+                    <ul class="admin-list">
+                        <li><span>Comptes créés</span> <strong id="statTotalUsers">0</strong></li>
+                        <li><span>Jeux au catalogue</span> <strong id="statTotalGames">0</strong></li>
+                        <li><span>Messages du forum</span> <strong id="statTotalForum">0</strong></li>
+                        <li><span>Comptes bannis</span> <strong id="statTotalBans">0</strong></li>
+                    </ul>
+                </div>
+            </div>
+
+            <button class="btn-close-modal" onclick="fermerPanelAdmin()">FERMER LE PANEL</button>
+        </div>
+    </div>
+
+    <!-- PANEL DÉVELOPPEUR -->
+    <div id="devModal" class="modal-overlay hidden">
+        <div class="modal-content dev-modal scrollable-modal">
+            <button class="modal-close-btn" onclick="fermerPanelDev()">×</button>
+            <h3>🛠️ PANEL DÉVELOPPEUR - INJECTEUR DE JEU</h3>
+            <p>Injecte un jeu complet avec HTML, CSS et JavaScript séparés.</p>
+
+            <form onsubmit="sauvegarderJeuDev(event)">
+                <div class="dev-form-row">
+                    <div class="form-group">
+                        <label>Titre du Jeu :</label>
+                        <input type="text" id="devGameTitle" placeholder="Ex: Space Invaders" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Badge / Catégorie :</label>
+                        <input type="text" id="devGameBadge" placeholder="Ex: ARCADE / RETRO" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Description :</label>
+                    <input type="text" id="devGameDesc" placeholder="Description du jeu..." required>
+                </div>
+
+                <div class="form-group">
+                    <label>Code HTML :</label>
+                    <textarea id="devGameHtml" rows="5" placeholder="<div id='game'>...</div>" required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Code CSS :</label>
+                    <textarea id="devGameCss" rows="5" placeholder="#game { background: #000; }"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Code JavaScript :</label>
+                    <textarea id="devGameJs" rows="6" placeholder="console.log('Jeu lancé !');" required></textarea>
+                </div>
+
+                <button type="submit" class="btn-primary block">INJECTER LE JEU AU CATALOGUE</button>
+            </form>
+
+            <button class="btn-close-modal" onclick="fermerPanelDev()">ANNULER</button>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 MTX Arcade Hub.</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
